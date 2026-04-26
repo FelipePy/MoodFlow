@@ -1,0 +1,3 @@
+[console_scripts]
+etw-prototype = emotions_to_work.cli:main
+etw-train-model = emotions_to_work.train_model:main

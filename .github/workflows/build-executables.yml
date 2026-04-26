@@ -1,0 +1,68 @@
+name: Build Executables
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: etw-prototype-linux
+            binary_path: dist/etw-prototype
+            python_cmd: python
+          - os: windows-latest
+            artifact_name: etw-prototype-windows
+            binary_path: dist/etw-prototype.exe
+            python_cmd: python
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          ${{ matrix.python_cmd }} -m pip install -U pip
+          pip install -r requirements.txt
+          pip install -e .
+          pip install pyinstaller==6.16.0
+
+      - name: Build binary (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          pyinstaller --noconfirm --clean --onefile \
+            --name etw-prototype \
+            --collect-all mediapipe \
+            --hidden-import mediapipe.python.solutions.face_mesh \
+            --hidden-import mediapipe.python.solutions.face_mesh_connections \
+            src/emotions_to_work/__main__.py
+
+      - name: Build binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile `
+            --name etw-prototype `
+            --collect-all mediapipe `
+            --hidden-import mediapipe.python.solutions.face_mesh `
+            --hidden-import mediapipe.python.solutions.face_mesh_connections `
+            src/emotions_to_work/__main__.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.binary_path }}
+          if-no-files-found: error
