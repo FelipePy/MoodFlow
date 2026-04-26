@@ -40,6 +40,6 @@ pyinstaller \
   --collect-all mediapipe \
   --hidden-import mediapipe.python.solutions.face_mesh \
   --hidden-import mediapipe.python.solutions.face_mesh_connections \
-  src/emotions_to_work/__main__.py
+  src/etw_entrypoint.py
 
 echo "Build concluido: $ROOT_DIR/dist/etw-prototype"

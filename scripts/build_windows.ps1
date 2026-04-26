@@ -24,6 +24,6 @@ pyinstaller `
   --collect-all mediapipe `
   --hidden-import mediapipe.python.solutions.face_mesh `
   --hidden-import mediapipe.python.solutions.face_mesh_connections `
-  src/emotions_to_work/__main__.py
+  src/etw_entrypoint.py
 
 Write-Host "Build concluido: $RootDir\dist\etw-prototype.exe"
